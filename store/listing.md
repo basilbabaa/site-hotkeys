@@ -9,7 +9,19 @@ Version in this guide: **0.4.0**. Rebuild with `./build.sh` after any code chang
 
 ---
 
-## 0. Open the draft
+## Updating an existing listing (new version)
+The listing is already set up, so only four things change. Sign in at https://chrome.google.com/webstore/devconsole as basil@basilbabaa.com and click **Site Hotkeys**. If it says **Pending review**, wait for that review or cancel it first: a new package can't be uploaded while one is in review.
+- [ ] **Package** (Build > Package): "Upload new package", pick the zip from step 1 below.
+- [ ] **Description** (Store listing): replace it with the text in step 2 below.
+- [ ] **Screenshots** (Store listing): delete the old ones, upload the two from step 2 below.
+- [ ] **storage justification** (Build > Privacy): replace it with the text in step 3 below (it now mentions the optional name).
+- [ ] **Save draft**, then **Submit for review** (step 6).
+
+Everything else (category, promo tiles, URLs, other justifications, distribution, test instructions) stays as it is.
+
+---
+
+## 0. Open the draft (first submission)
 - [ ] Go to the developer dashboard:
 ```text
 https://chrome.google.com/webstore/devconsole
@@ -108,7 +120,7 @@ Lets the user save keyboard shortcuts that navigate to specific pages on a websi
 ```
 - [ ] **Paste** into **storage justification**:
 ```text
-Saves the user's shortcuts (a key sequence and a destination URL for each website) in Chrome's synced extension storage, so they persist and follow the user between devices.
+Saves the user's shortcuts (a key sequence, a destination URL and an optional name the user types, for each website) in Chrome's synced extension storage, so they persist and follow the user between devices.
 ```
 - [ ] **Paste** into **activeTab justification**:
 ```text
@@ -176,6 +188,7 @@ No account or sign-in is needed. Open any website, click the Site Hotkeys icon, 
 ## 7. After it is approved
 - [ ] Open the live listing and copy its address.
 - [ ] On https://basilbabaa.com/site-hotkeys/, replace the "Chrome Web Store listing coming soon" line with the link. Also put the link in this repo\'s README.
+- [ ] On the same page, step 2 of How it works still says Click "Grab current". Change it to: The URL box starts with the page you're on. Leave it, or edit it to go anywhere else on the site.
 - [ ] Move your saved hotkeys across: in the old unpacked copy, click "Export / import all hotkeys" > Export. In the store copy, open the same page > Import.
 
 ---
