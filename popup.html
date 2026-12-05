@@ -3,22 +3,40 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { font: 13px -apple-system, system-ui, sans-serif; width: 340px; margin: 0; padding: 14px; color: #1d1d1f; }
-    h1 { font-size: 13px; margin: 0 0 10px; }
-    h1 span { color: #0a66c2; }
-    label { display: block; font-weight: 600; margin: 10px 0 4px; }
+    body { font: 13px -apple-system, system-ui, sans-serif; width: 372px; margin: 0; padding: 16px; box-sizing: border-box; min-height: 600px; display: flex; flex-direction: column; color: #1d1d1f; }
+    h1 { position: sticky; top: 0; z-index: 2; background: #f5f5f7; margin: -16px -16px 12px; padding: 12px 16px; font-size: 17px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    h1.stuck { box-shadow: 0 1px 0 #e5e5ea; }
+    h1 img { width: 24px; height: 24px; flex: none; }
+    h1 .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #domain { color: #0a66c2; }
+    label { display: block; font-weight: 600; margin: 8px 0 4px; }
     input[type=text] { width: 100%; box-sizing: border-box; padding: 7px 8px; border: 1px solid #c7c7cc; border-radius: 6px; font: inherit; }
     input[type=text]:focus { outline: 2px solid #0a66c2; border-color: transparent; }
-    .row { display: flex; gap: 6px; }
+    .opt { font-weight: 400; color: #6e6e73; }
+    li .u.named { color: #1d1d1f; font-weight: 500; }
+    .field { position: relative; }
+    #grab { position: absolute; inset-inline-end: 6px; inset-block-start: 50%; transform: translateY(-50%); font-size: 11.5px; color: #0a66c2; background: #fff; padding: 2px 4px; }
+    .field:has(#grab:not([hidden])) input { padding-inline-end: 80px; }
     button { padding: 7px 10px; border: 1px solid #c7c7cc; border-radius: 6px; background: #f5f5f7; font: inherit; cursor: pointer; }
-    button.primary { background: #0a66c2; color: #fff; border-color: #0a66c2; width: 100%; margin-top: 12px; }
+    .actions { display: flex; gap: 6px; margin-top: 10px; }
+    .actions button { padding-block: 8px; }
+    button.primary { background: #0a66c2; color: #fff; border-color: #0a66c2; flex: 1; }
+    li .open { text-decoration: none; color: #0a66c2; padding: 2px 6px; border-radius: 4px; }
+    li .open:hover { background: #eef3fb; }
     #keys, #listkey { font-family: ui-monospace, Menlo, monospace; letter-spacing: 1px; }
+    /* Chrome's tallest popup is 600px: always open at that size, export link pinned to the bottom */
+    .foot { margin-top: auto; padding-top: 16px; }
     .hint { color: #6e6e73; font-size: 11.5px; margin-top: 3px; }
-    #msg { margin-top: 8px; min-height: 16px; font-size: 12px; }
+    #msg, #msg2 { font-size: 12px; line-height: 16px; height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     #msg.err, #msg2.err { color: #c62828; } #msg.ok, #msg2.ok { color: #2e7d32; }
-    #msg2 { margin-top: 6px; min-height: 14px; font-size: 12px; }
-    ul { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid #e5e5ea; }
-    li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0f0f2; }
+    .stack { display: grid; } .stack > * { grid-area: 1 / 1; }
+    .status { margin-top: 8px; }
+    #draghint { margin: 0; display: flex; align-items: center; gap: 8px; line-height: 16px; }
+    #draghint .grip { font-size: 13px; }
+    #draghint.none, .stack:has(#msg:not(:empty)) #draghint,
+    .stack:has(#msg2:not(:empty)) .hint { visibility: hidden; }
+    ul { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid #e5e5ea; }
+    li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f0f0f2; }
     li code { background: #eef3fb; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
     li .u { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #444; }
     li button { padding: 2px 7px; }
@@ -31,29 +49,43 @@
   </style>
 </head>
 <body>
-  <h1>Hotkeys for <span id="domain"></span></h1>
+  <main>
+  <h1><img src="icons/icon-48.png" alt=""><span class="t">Hotkeys for <span id="domain"></span></span></h1>
 
   <label for="url">Go to this URL</label>
-  <div class="row">
-    <input type="text" id="url" placeholder="https://example.com/page">
-    <button id="grab" title="Fill in the URL of the current tab">Grab current</button>
+  <div class="field">
+    <input type="text" id="url" placeholder="https://example.com/page" spellcheck="false">
+    <a href="#" id="grab" hidden title="Put back the address of the page you're on">Use current</a>
   </div>
+  <div class="hint">Starts as this page. Edit it to go anywhere on this site.</div>
 
-  <label for="keys">Key sequence (up to 3 keys)</label>
+  <label for="name">Name <span class="opt">(optional)</span></label>
+  <input type="text" id="name" maxlength="60" placeholder="e.g. Main account" spellcheck="false">
+
+  <label for="keys">Key sequence</label>
   <input type="text" id="keys" placeholder="Click here, then press your keys" readonly>
   <div class="hint">Combine ⌘ ⌃ ⌥ ⇧ with a letter or number, or use plain keys. Example: ⌃⌥⌘K, or ⌘K then ⌘J. Backspace clears.</div>
 
-  <button class="primary" id="save">Save</button>
-  <button id="cancel" hidden style="width:100%;margin-top:6px">Cancel editing</button>
-  <div id="msg"></div>
-
+  <div class="actions">
+    <button class="primary" id="save">Save</button>
+    <button id="cancel" hidden>Cancel</button>
+  </div>
+  <div class="stack status">
+    <div class="hint" id="draghint"><span class="grip" aria-hidden="true">⋮⋮</span>Drag to reorder</div>
+    <div id="msg"></div>
+  </div>
   <ul id="list"></ul>
-  <div class="hint" id="listhint">Click a shortcut to edit it. Drag ⋮⋮ to reorder.</div>
-  <label for="listkey" style="margin-top:14px">Hotkey that shows this list on any site</label>
+  <div class="hint" id="listhint"><span id="count"></span> Click a shortcut to edit it, ↗ to go there.</div>
+  </main>
+  <div class="foot">
+  <label for="listkey" style="margin-top:0">Hotkey that shows this list on any site</label>
   <input type="text" id="listkey" readonly placeholder="Click here, then press a combination">
-  <div class="hint">Needs ⌘, ⌃ or ⌥. Backspace resets it. Press it on any page to see your shortcuts.</div>
-  <div id="msg2"></div>
-  <div style="margin-top:12px"><a href="#" id="backup" style="font-size:12px;color:#0a66c2">Export / import all hotkeys</a></div>
+  <div class="stack">
+    <div class="hint">Needs ⌘, ⌃ or ⌥. Backspace resets it. Press it on any page to see your shortcuts.</div>
+    <div id="msg2" style="margin-top:3px"></div>
+  </div>
+    <div style="margin-top:10px"><a href="#" id="backup" style="font-size:12px;color:#0a66c2">Export / import all hotkeys</a></div>
+  </div>
   <script src="storage.js"></script>
   <script src="popup.js"></script>
 </body>

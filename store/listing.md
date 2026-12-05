@@ -39,7 +39,7 @@ Site Hotkeys lets you jump to the pages you use most on a website with a short k
 
 How it works:
 1. Open a website and click the Site Hotkeys icon.
-2. Click "Grab current" to fill in the page's URL, or type one.
+2. The URL box starts with the page you're on. Leave it, or edit it to go anywhere else on the site.
 3. Press your key sequence: up to three keys, each one a plain key or a combination of Command, Control, Option and Shift with a letter or number.
 4. Click Save.
 5. On any page, press your list hotkey (Option+Command+/ unless you change it) to see all your shortcuts for that site. Press one, or click a row, to go there.
@@ -49,7 +49,8 @@ From then on, typing that sequence on that website takes you straight to the sav
 Features:
 - A pop-up reference of your shortcuts for the site, opened with one hotkey you choose
 - Combine Command, Control, Option and Shift with a letter or number, or chain up to three keys
-- Per-site shortcuts, as many as you need on each site
+- Per-site shortcuts, each site with its own list
+- Optional names, so two shortcuts to look-alike pages (two accounts on one dashboard) are easy to tell apart
 - Click a saved shortcut to edit it, or drag and drop to reorder your list
 - Export and import all your shortcuts as a file
 - Syncs through your Chrome profile
@@ -158,7 +159,7 @@ Google shows a form with sign-in fields for reviewers. Site Hotkeys has no accou
 - [ ] If the dashboard will not save with those empty, type `none` in both. Never put a real username or password here: reviewers and the store team can read it.
 - [ ] **Paste** into the **Additional instructions** box (this tells the reviewer no sign-in is needed and how to try it):
 ```text
-No account or sign-in is needed. Open any website, click the Site Hotkeys icon, click "Grab current" to fill in the page address, click the Key sequence box and press a key combination such as Control+Option+Command+K, then click Save. Reload that website and press the same keys: the browser goes to the saved address. Press Option+Command+/ on any page to see a list of the saved shortcuts for that site; click a row to go there, or press Escape to close it. Shortcuts only run on the website they were saved for. The extension makes no network requests and collects no data.
+No account or sign-in is needed. Open any website, click the Site Hotkeys icon, the URL box already holds the page address (edit it if you like), click the Key sequence box and press a key combination such as Control+Option+Command+K, then click Save. Reload that website and press the same keys: the browser goes to the saved address. Press Option+Command+/ on any page to see a list of the saved shortcuts for that site; click a row to go there, or press Escape to close it. Shortcuts only run on the website they were saved for. The extension makes no network requests and collects no data.
 ```
 - [ ] **Click** "Save draft".
 
@@ -190,4 +191,4 @@ Usual causes: a permission justification it did not like, or the description not
 3. `./build.sh` writes the new zip to `dist/`.
 4. If the look changed: `store/make-screenshot.sh` and `store/make-promos.sh` re-render the three images.
 5. Upload the zip on the Package page, re-do any changed fields above, submit.
-6. If behavior or permissions changed, update the privacy page first: `sites/basilbabaa-site/site-hotkeys/privacy/index.html`.
+6. If behavior or permissions changed, update the privacy page first. The website is built in Etch Studio (project basilbabaa, pages "Site Hotkeys" and its privacy page); edit and deploy there.

@@ -9,7 +9,8 @@ Save a page, press the keys you want, and from then on typing that sequence on t
 
 ## Features
 - Combine Command, Control, Option and Shift with a letter or number, or chain up to three keys. Examples: `⌃⌥⌘K`, or `⌘K` then `⌘J`.
-- Per-site shortcuts, as many as you need on each site.
+- Per-site shortcuts, each site with its own list.
+- Optional names, so two shortcuts to look-alike pages (two accounts on one dashboard) are easy to tell apart.
 - A pop-up reference of the site's shortcuts, opened with one hotkey you choose (default `⌥⌘/`). Press a shortcut or click a row to go there. Esc closes it.
 - Click a saved shortcut to edit it, or drag to reorder.
 - Export and import all your shortcuts as a file.
@@ -23,7 +24,7 @@ Save a page, press the keys you want, and from then on typing that sequence on t
 
 ## Use it
 1. Open a website and click the Site Hotkeys icon.
-2. Click "Grab current" to fill in the page's address, or type one.
+2. The URL box starts with the page you're on. Leave it, or edit it to go anywhere else on the site.
 3. Click the key sequence box and press your keys (up to three).
 4. Click Save. Click a saved shortcut any time to change it.
 

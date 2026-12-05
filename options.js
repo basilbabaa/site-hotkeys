@@ -62,7 +62,10 @@ $("file").onchange = async (e) => {
       if (!ok || clashes(list, item.keys)) { skipped++; continue; }
       const i = list.findIndex((s) => s.keys === item.keys);
       const entry = { keys: item.keys, url: item.url };
-      if (i >= 0) list[i] = entry; else list.push(entry);
+      if (typeof item.name === "string" && item.name.trim()) entry.name = item.name.trim().slice(0, 60);
+      if (i >= 0) list[i] = entry;
+      else if (list.length >= MAX_PER_SITE) { skipped++; continue; }
+      else list.push(entry);
       added++;
       touched.add(domain);
     }

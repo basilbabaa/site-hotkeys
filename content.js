@@ -82,9 +82,12 @@
     h2 span{color:#0a66c2}
     .row{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:10px 12px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;color:inherit}
     .row:hover,.row:focus-visible{background:#eef3fb;outline:none}
-    .keys{flex:0 0 auto;min-width:92px;font:600 14px ui-monospace,Menlo,monospace;background:#eef3fb;border-radius:6px;padding:3px 8px;white-space:nowrap}
+    .keys{flex:0 0 auto;box-sizing:border-box;min-width:max(92px,calc(var(--kw,0ch) + 20px));min-height:40px;align-self:stretch;display:flex;align-items:center;justify-content:center;font:600 14px ui-monospace,Menlo,monospace;background:#eef3fb;border-radius:8px;padding:4px 10px;white-space:nowrap}
     .row:hover .keys,.row:focus-visible .keys{background:#dce8f8}
     .url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#444}
+    .text{flex:1;min-width:0;display:flex;flex-direction:column}
+    .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+    .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6e6e73;font-size:12px}
     .empty{color:#6e6e73;padding:10px 12px}
     .foot{margin-top:12px;border-top:1px solid #e5e5ea;padding-top:10px;color:#6e6e73;font-size:12px}
   `;
@@ -132,11 +135,22 @@
     if (!shortcuts.length) {
       card.appendChild(el("div", "empty", "No hotkeys saved for this site yet. Click the Site Hotkeys icon in the toolbar to add one."));
     } else {
+      // Every key box as wide as the widest one, so the names line up (keys are monospace).
+      const widest = Math.max(...shortcuts.map((s) => [...prettySeq(s.keys)].length));
+      card.style.setProperty("--kw", widest + "ch");
       shortcuts.forEach((s) => {
         const row = el("button", "row");
         row.setAttribute("type", "button");
         row.appendChild(el("span", "keys", prettySeq(s.keys)));
-        const u = el("span", "url", s.url.replace(/^https?:\/\//, ""));
+        const bare = s.url.replace(/^https?:\/\//, "");
+        let u;
+        if (s.name) { // name on top, the address it opens small underneath
+          u = el("span", "text");
+          u.appendChild(el("span", "name", s.name));
+          u.appendChild(el("span", "sub", bare));
+        } else {
+          u = el("span", "url", bare);
+        }
         u.setAttribute("title", s.url);
         row.appendChild(u);
         row.addEventListener("click", () => go(s.url));

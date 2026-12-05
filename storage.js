@@ -61,6 +61,9 @@ function validShowHotkey(token) {
   return typeof token === "string" && /^(ctrl\+)?(alt\+)?(shift\+)?(meta\+)?[^\s+]+$/.test(token) && /(^|\+)(ctrl|alt|meta)\+/.test(token);
 }
 
+// Most shortcuts one site may hold.
+const MAX_PER_SITE = 10;
+
 // Add a shortcut, or replace the one at editIndex. Returns {list, action} or {error}.
 // Rules: no two shortcuts on a site may share keys, and none may be the start of another
 // (a shorter one would always fire first). Adding keys that already exist updates that one.
@@ -77,6 +80,7 @@ function applyShortcut(list, entry, editIndex = null) {
   }
   const i = next.findIndex((s) => s.keys === seq);
   if (i >= 0) { next[i] = entry; return { list: next, action: "updated" }; }
+  if (next.length >= MAX_PER_SITE) return { error: "full" };
   next.push(entry);
   return { list: next, action: "saved" };
 }

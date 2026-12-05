@@ -38,10 +38,12 @@ function hostOf(u) {
 
 function say(text, kind) {
   $("msg").textContent = text;
+  $("msg").title = text;
   $("msg").className = kind || "";
 }
 function say2(text, kind) {
   $("msg2").textContent = text;
+  $("msg2").title = text;
   $("msg2").className = kind || "";
 }
 
@@ -55,10 +57,12 @@ function startEdit(i, s) {
   keys = s.keys.split(" ");
   $("keys").value = keys.map(pretty).join("  ");
   $("url").value = s.url;
+  $("url").dispatchEvent(new Event("input"));
+  $("name").value = s.name || "";
   $("save").textContent = "Update";
   $("cancel").hidden = false;
   replaceOnNextKey = true;
-  say("Editing. Change the URL, or press new keys to replace the old ones, then Update.", "");
+  say("Editing. Change the URL, name or keys, then Update.", "");
   render();
 }
 function stopEditing() {
@@ -66,6 +70,7 @@ function stopEditing() {
   replaceOnNextKey = false;
   keys = [];
   $("keys").value = "";
+  $("name").value = "";
   $("save").textContent = "Save";
   $("cancel").hidden = true;
 }
@@ -91,7 +96,7 @@ async function initListKey() {
     const all = await loadAll();
     for (const [d, list] of Object.entries(all)) {
       const hit = list.find((s) => s.keys.split(" ").includes(token));
-      if (hit) return say2(pretty(token) + " is already used by a shortcut on " + d + ". Pick another.", "err");
+      if (hit) return say2(pretty(token) + " is used by a shortcut on " + d + ".", "err");
     }
     showToken = token;
     await saveShowHotkey(token);
@@ -104,6 +109,8 @@ async function render() {
   const list = await loadDomain(domain);
   const ul = $("list");
   ul.innerHTML = "";
+  $("count").textContent = list.length + " of " + MAX_PER_SITE + " used.";
+  $("draghint").classList.toggle("none", list.length < 2); // nothing to reorder
   if (!list.length) {
     const p = document.createElement("li");
     p.className = "empty";
@@ -116,7 +123,7 @@ async function render() {
     li.draggable = true;
     li.title = "Click to edit, drag to reorder";
     if (i === editIndex) li.classList.add("editing");
-    li.addEventListener("click", (e) => { if (!e.target.closest("button")) startEdit(i, s); });
+    li.addEventListener("click", (e) => { if (!e.target.closest("button, a")) startEdit(i, s); });
     li.addEventListener("dragstart", (e) => {
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("text/plain", String(i));
@@ -147,8 +154,8 @@ async function render() {
     const code = document.createElement("code");
     code.textContent = s.keys.split(" ").map(pretty).join("  ");
     const u = document.createElement("span");
-    u.className = "u";
-    u.textContent = s.url;
+    u.className = s.name ? "u named" : "u";
+    u.textContent = s.name || s.url;
     u.title = s.url;
     const del = document.createElement("button");
     del.textContent = "✕";
@@ -160,10 +167,25 @@ async function render() {
       stopEditing();
       render();
     };
-    li.append(code, u, del);
+    const open = document.createElement("a");
+    open.className = "open";
+    open.href = s.url;
+    open.textContent = "↗";
+    open.title = "Go to " + s.url;
+    open.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      chrome.tabs.update({ url: s.url });
+      window.close();
+    };
+    open.draggable = false;
+    li.append(code, u, open, del);
     ul.appendChild(li);
   });
 }
+
+// Line under the pinned header, only once the page has scrolled.
+window.addEventListener("scroll", () => document.querySelector("h1").classList.toggle("stuck", window.scrollY > 0), { passive: true });
 
 $("backup").onclick = (e) => { e.preventDefault(); chrome.tabs.create({ url: chrome.runtime.getURL("options.html") }); };
 
@@ -175,20 +197,47 @@ async function init() {
   if (!domain || !/^https?:/.test(tab.url)) {
     $("domain").textContent = "(not available here)";
     $("save").disabled = true;
-    $("grab").disabled = true;
+    $("url").disabled = true;
     say("Open a regular website, then click the icon.", "err");
     return;
   }
   $("domain").textContent = domain;
   tabUrl = tab.url;
   $("url").value = tab.url;
-  $("cancel").onclick = () => { stopEditing(); $("url").value = tabUrl; say(""); render(); };
+  $("cancel").onclick = () => { stopEditing(); $("url").value = tabUrl; $("url").dispatchEvent(new Event("input")); say(""); render(); };
   render();
 
-  $("grab").onclick = async () => {
-    const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
-    $("url").value = t.url;
-  };
+  // "Use current" shows only when the URL box no longer matches the open page.
+  const syncGrab = () => { $("grab").hidden = $("url").value.trim() === tabUrl; };
+  $("url").addEventListener("input", syncGrab);
+
+  // Pasting a whole link (starts with http) replaces the box, wherever the cursor is.
+  // Pasting a fragment like "/staging" inserts normally.
+  $("url").addEventListener("paste", (e) => {
+    const text = (e.clipboardData.getData("text") || "").trim();
+    if (!/^https?:\/\//i.test(text)) return;
+    e.preventDefault();
+    $("url").value = text;
+    $("url").setSelectionRange(text.length, text.length);
+    syncGrab();
+  });
+
+  // First click into the box selects the whole URL; a second click places the cursor.
+  let clickToSelect = false;
+  $("url").addEventListener("mousedown", () => { clickToSelect = document.activeElement !== $("url"); });
+  $("url").addEventListener("mouseup", (e) => {
+    if (!clickToSelect) return;
+    clickToSelect = false;
+    if ($("url").selectionStart !== $("url").selectionEnd) return; // they dragged to select part
+    e.preventDefault();
+    $("url").select();
+  });
+  $("grab").onclick = (e) => { e.preventDefault(); $("url").value = tabUrl; syncGrab(); $("url").focus(); };
+
+  // Enter in the URL or name box saves, like clicking Save.
+  for (const id of ["url", "name"]) {
+    $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("save").click(); } });
+  }
 
   $("keys").addEventListener("keydown", (e) => {
     if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) return;
@@ -214,9 +263,12 @@ async function init() {
     const seq = keys.join(" ");
 
     const list = await loadDomain(domain);
-    const res = applyShortcut(list, { keys: seq, url }, editIndex);
-    if (res.error === "clash") return say("Clashes with \"" + res.with.split(" ").map(pretty).join(" ") + "\": one is the start of the other.", "err");
-    if (res.error) return say("Another shortcut on this site already uses those keys.", "err");
+    const name = $("name").value.trim().slice(0, 60);
+    const entry = name ? { keys: seq, url, name } : { keys: seq, url };
+    const res = applyShortcut(list, entry, editIndex);
+    if (res.error === "clash") return say("Clashes with " + res.with.split(" ").map(pretty).join(" ") + ": one starts the other.", "err");
+    if (res.error === "full") return say(MAX_PER_SITE + " shortcuts is the most per site. Edit or delete one.", "err");
+    if (res.error) return say("Another shortcut already uses those keys.", "err");
     try {
       await saveDomain(domain, res.list);
     } catch (err) {
@@ -224,7 +276,8 @@ async function init() {
     }
     const wasEditing = editIndex !== null;
     stopEditing();
-    if (wasEditing) $("url").value = tabUrl;
+    if (wasEditing) { $("url").value = tabUrl; $("url").dispatchEvent(new Event("input")); }
+    $("name").value = ""; // stopEditing clears it too; this covers adding a new one
     say(res.action === "updated" ? "Updated." : "Saved.", "ok");
     render();
   };

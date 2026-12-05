@@ -33,7 +33,7 @@ function makeStorage(initial) {
 
 // ---------- a very small fake DOM (just enough for the list pop-up) ----------
 class El {
-  constructor(tag) { this.tagName = String(tag).toUpperCase(); this.children = []; this.attrs = {}; this.listeners = {}; this.className = ""; this._text = ""; this.parent = null; }
+  constructor(tag) { this.tagName = String(tag).toUpperCase(); this.children = []; this.attrs = {}; this.listeners = {}; this.className = ""; this._text = ""; this.parent = null; this.style = { props: {}, setProperty(k, v) { this.props[k] = v; } }; }
   set textContent(v) { this._text = String(v); this.children = []; }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(""); }
   setAttribute(k, v) { this.attrs[k] = v; }
@@ -221,6 +221,19 @@ function runPage(host, storageData) {
   r = apply(L, { keys: "g", url: "x" }, 2);
   check("a shortcut may be edited to something that only overlapped its old self", r.action === "updated");
 
+  r = apply(L, { keys: "meta+2", url: "u2", name: "Second account" }, 1);
+  check("editing can add a name and keeps the URL", r.list[1].name === "Second account" && r.list[1].url === "u2");
+  r = apply(r.list, { keys: "meta+2", url: "u2" }, 1);
+  check("clearing the name removes it", !("name" in r.list[1]));
+
+  const ten = Array.from({ length: 10 }, (_, i) => ({ keys: "meta+" + i, url: "u" + i }));
+  r = apply(ten, { keys: "ctrl+k", url: "x" }, null);
+  check("an 11th shortcut on a site is refused", r.error === "full");
+  r = apply(ten, { keys: "meta+3", url: "new" }, null);
+  check("a full site can still update existing keys", r.action === "updated" && r.list.length === 10);
+  r = apply(ten, { keys: "ctrl+k", url: "x" }, 4);
+  check("a full site can still edit a shortcut", r.action === "updated" && r.list[4].keys === "ctrl+k");
+
   const all = await vm.runInContext("loadAll()", ctx);
   check("loadAll groups by site", Object.keys(all).sort().join() === "a.com,b.com");
 
@@ -232,7 +245,7 @@ function runPage(host, storageData) {
   let worst = 0;
   for (let s = 0; s < 40; s++) {
     const list = [];
-    for (let i = 0; i < 10; i++) list.push({ keys: "ctrl+alt+meta+" + i, url: "https://site" + s + ".example.com/some/longer/path/number/" + i });
+    for (let i = 0; i < 10; i++) list.push({ keys: "ctrl+alt+meta+" + i, url: "https://site" + s + ".example.com/some/longer/path/number/" + i, name: "N".repeat(60) });
     await vm.runInContext(`saveDomain("site${s}.example.com", ${JSON.stringify(list)})`, bctx);
     worst = Math.max(worst, JSON.stringify(list).length);
   }
