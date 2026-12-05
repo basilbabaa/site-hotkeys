@@ -5,7 +5,7 @@ Go top to bottom. Tick each box as you go.
 - **Paste** = copy the grey box and paste it into the field named above it.
 - **Upload** = pick the file at the path shown. In the Mac file picker, press **⌘⇧G**, paste the path, press Return.
 
-Version in this guide: **0.3.0**. Rebuild with `./build.sh` after any code change (the zip must have a higher version than the last one you uploaded).
+Version in this guide: **0.4.0**. Rebuild with `./build.sh` after any code change (the zip must have a higher version than the last one you uploaded).
 
 ---
 
@@ -23,7 +23,7 @@ https://chrome.google.com/webstore/devconsole
 - [ ] **Click** "Upload new package".
 - [ ] **Upload** the zip:
 ```text
-/Users/basilbabaa/Development/basilbabaa/site-hotkeys/dist/site-hotkeys-0.3.0.zip
+/Users/basilbabaa/Development/basilbabaa/chrome extensions/site-hotkeys/dist/site-hotkeys-0.4.0.zip
 ```
 - [ ] If it complains about the version, it needs a bigger number than the last upload. Bump `version` in `manifest.json`, run `./build.sh`, upload again.
 - [ ] Check the page now shows **Title: Site Hotkeys** and **Summary: Per-site key sequences that jump to a saved URL on that site.** (They come from the zip; nothing to type.)

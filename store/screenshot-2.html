@@ -22,9 +22,12 @@
   .card { box-sizing: border-box; width: 600px; background: #fff; border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,.35); padding: 22px; font-size: 16px; line-height: 1.4; }
   h2 { margin: 0 0 14px; font-size: 18px; font-weight: 600; }
   h2 span { color: #0a66c2; }
-  .row { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-radius: 9px; }
+  .row { display: flex; align-items: center; gap: 16px; padding: 10px 14px; border-radius: 9px; }
   .row.hover { background: #eef3fb; }
-  .keys { flex: 0 0 auto; min-width: 110px; font: 600 16px ui-monospace, Menlo, monospace; background: #eef3fb; border-radius: 7px; padding: 4px 10px; white-space: nowrap; }
+  .keys { flex: 0 0 auto; box-sizing: border-box; min-width: 110px; min-height: 46px; align-self: stretch; display: flex; align-items: center; justify-content: center; font: 600 16px ui-monospace, Menlo, monospace; background: #eef3fb; border-radius: 9px; padding: 4px 10px; white-space: nowrap; }
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .name { font-weight: 600; }
+  .sub { color: #6e6e73; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row.hover .keys { background: #dce8f8; }
   .url { flex: 1; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .foot { margin-top: 14px; border-top: 1px solid #e5e5ea; padding-top: 12px; color: #6e6e73; font-size: 13.5px; }
@@ -40,11 +43,11 @@
   <div class="backdrop">
     <div class="card">
       <h2>Hotkeys for <span>example.com</span></h2>
-      <div class="row"><span class="keys">⌃⌥⌘D</span><span class="url">example.com/dashboard</span></div>
-      <div class="row"><span class="keys">⌃⌘J</span><span class="url">example.com/invoices</span></div>
-      <div class="row hover"><span class="keys">⇧⌘1</span><span class="url">example.com/reports</span></div>
-      <div class="row"><span class="keys">⌘K  ⌘J</span><span class="url">example.com/billing</span></div>
-      <div class="row"><span class="keys">⌥G  B</span><span class="url">example.com/settings</span></div>
+      <div class="row"><span class="keys">⌃⌥⌘D</span><span class="text"><span class="name">Dashboard</span><span class="sub">example.com/dashboard</span></span></div>
+      <div class="row"><span class="keys">⌘K  ⌘1</span><span class="text"><span class="name">Main account</span><span class="sub">example.com/accounts/4f2c/home</span></span></div>
+      <div class="row hover"><span class="keys">⌘K  ⌘2</span><span class="text"><span class="name">Client account</span><span class="sub">example.com/accounts/9b7e/home</span></span></div>
+      <div class="row"><span class="keys">⇧⌘1</span><span class="text"><span class="name">Monthly reports</span><span class="sub">example.com/reports</span></span></div>
+      <div class="row"><span class="keys">⌥G  B</span><span class="url">example.com/settings/billing</span></div>
       <div class="foot">Press a shortcut or click a row to go there. Esc or ⌥⌘/ closes this list.</div>
     </div>
   </div>

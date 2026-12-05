@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 - Removed the "Grab current" button. The URL box already starts with the open page; a hint says you can edit it, and a "Use current" link appears if you change it.
 - Each site holds at most 10 shortcuts. The popup shows how many are used; Import skips any past 10.
 - Bigger popup heading, with the extension icon in front of it.
