@@ -64,24 +64,24 @@ Your shortcuts are stored in your own Chrome profile. Nothing is sent anywhere.
 ### Graphic assets
 - [ ] **Store icon**: it should already show the blue link icon (it comes from the zip). If the box is empty, **Upload**:
 ```text
-/Users/basilbabaa/Development/basilbabaa/site-hotkeys/icons/icon-128.png
+/Users/basilbabaa/Development/basilbabaa/chrome extensions/site-hotkeys/icons/icon-128.png
 ```
 - [ ] **Global promo video**: leave empty.
 - [ ] **Screenshots**: delete any old ones first (hover over one, click the trash icon). Then **Upload** screenshot 1:
 ```text
-/Users/basilbabaa/Development/basilbabaa/site-hotkeys/store/screenshots/screenshot-1-1280x800.jpg
+/Users/basilbabaa/Development/basilbabaa/chrome extensions/site-hotkeys/store/screenshots/screenshot-1-1280x800.jpg
 ```
 - [ ] **Upload** screenshot 2 (the shortcut list over a page):
 ```text
-/Users/basilbabaa/Development/basilbabaa/site-hotkeys/store/screenshots/screenshot-2-1280x800.jpg
+/Users/basilbabaa/Development/basilbabaa/chrome extensions/site-hotkeys/store/screenshots/screenshot-2-1280x800.jpg
 ```
 - [ ] **Small promo tile**: **Upload**:
 ```text
-/Users/basilbabaa/Development/basilbabaa/site-hotkeys/store/screenshots/promo-small-440x280.jpg
+/Users/basilbabaa/Development/basilbabaa/chrome extensions/site-hotkeys/store/screenshots/promo-small-440x280.jpg
 ```
 - [ ] **Marquee promo tile**: **Upload**:
 ```text
-/Users/basilbabaa/Development/basilbabaa/site-hotkeys/store/screenshots/promo-marquee-1400x560.jpg
+/Users/basilbabaa/Development/basilbabaa/chrome extensions/site-hotkeys/store/screenshots/promo-marquee-1400x560.jpg
 ```
 
 ### Additional fields
