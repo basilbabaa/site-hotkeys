@@ -14,7 +14,7 @@ Version in this guide: **0.4.0**. Rebuild with `./build.sh` after any code chang
 ```text
 https://chrome.google.com/webstore/devconsole
 ```
-- [ ] Check the **Publisher** at the top is your personal account.
+- [ ] Sign in as basil@basilbabaa.com. Check the **Publisher** at the top is your personal account.
 - [ ] **Click** the item **Site Hotkeys** (Status: Draft).
 
 ---
