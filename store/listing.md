@@ -203,5 +203,5 @@ Usual causes: a permission justification it did not like, or the description not
 2. `node test/test.js` (should print "all passed").
 3. `./build.sh` writes the new zip to `dist/`.
 4. If the look changed: `store/make-screenshot.sh` and `store/make-promos.sh` re-render the three images.
-5. Upload the zip on the Package page, re-do any changed fields above, submit.
+5. Upload and submit with the shared store tool: `python3 "../_chrome-web-store/cws.py" release .` from this folder (or `upload`, then `submit`; `status` is read-only). It reads this extension's store ID from `store/cws.json`. If the description or screenshots changed, do those in the dashboard first (the tool cannot), then submit.
 6. If behavior or permissions changed, update the privacy page first. The website is built in Etch Studio (project basilbabaa, pages "Site Hotkeys" and its privacy page); edit and deploy there.
